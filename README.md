@@ -61,6 +61,7 @@ presets = checkpoints, loras, loras/SDXL, vae, controlnet/lineart
 - **DOMAIN_REWRITE**
   - ファイル本体のダウンロードに加えて、HuggingFace のファイル一覧 API と CivitAI のファイル名取得 API にも適用されます
   - API キーやトークンも、読み替え先にそのまま送られます
+  - 入力した URL が HuggingFace や CivitAI のものでなくても、読み替えた後の URL がそうであれば、対応する URL として扱います
   - `*.civitai.com` は `civitai.com` 自体にはマッチしません。両方を対象にする場合は2行に分けて書いてください
   - `models.ini` には読み替える前の URL が記録されます
 - **SUBDIRECTORIES**

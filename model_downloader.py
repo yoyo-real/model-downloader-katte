@@ -377,7 +377,8 @@ class ModelDownloader:
             tuple: (repo_id, revision, directory_path)
         """
         # URLパターン: https://huggingface.co/{user}/{repo}/tree/{revision}/{path}
-        match = re.search(r'huggingface\.co/([^/]+/[^/]+)/tree/([^/]+)(?:/(.+))?', url)
+        # 読み替え前のドメインでも解析できるよう、ドメインは問わない
+        match = re.search(r'://[^/]+/([^/]+/[^/]+)/tree/([^/]+)(?:/(.+))?', url)
         if match:
             repo_id = match.group(1)
             revision = match.group(2)
@@ -936,6 +937,9 @@ class ModelDownloader:
         
         # URL種別判定
         url_type = self.detect_url_type(url)
+        if url_type == "unknown":
+            # 読み替え後のURLが対応していればOK
+            url_type = self.detect_url_type(self.rewrite_url(url))
         if url_type == "unknown":
             return (f"Error: Unsupported URL. Only HuggingFace and CivitAI are supported.", "")
         
