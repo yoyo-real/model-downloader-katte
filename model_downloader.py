@@ -781,8 +781,9 @@ class ModelDownloader:
                 skipped_files.append(file_path_in_repo)
                 continue
             
-            # ダウンロードURL生成
-            file_url = f"https://huggingface.co/{repo_id}/resolve/{revision}/{file_path_in_repo}"
+            # ダウンロードURL生成（models.iniに読み替え前のURLが残るよう、入力URLのドメインを使う）
+            parsed_url = urlparse(url)
+            file_url = f"{parsed_url.scheme}://{parsed_url.netloc}/{repo_id}/resolve/{revision}/{file_path_in_repo}"
             
             # ダウンロード実行
             status, filepath = self.download_model(
