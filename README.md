@@ -52,6 +52,26 @@ huggingface_token = hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   - "Read access to contents of all public gated repos you can access" を選択
   - プライベートリポジトリやGatedモデル（Llama 2, SDXL等）用
 
+#### ドメインの読み替え・サブディレクトリ候補
+
+`config.ini` に以下のセクションを追加できます。
+
+```ini
+[DOMAIN_REWRITE]
+# globパターン = 置換先ドメイン（上から順に最初にマッチしたものを使用）
+huggingface.co = hf-mirror.example.com
+# "://" を含めるとスキームも置き換え
+*.civitai.com = http://192.168.0.10:8080
+
+[SUBDIRECTORIES]
+# Model Downloader の subdirectory_preset の候補（カンマまたは改行区切り）
+presets = checkpoints, loras, loras/SDXL, vae, controlnet/lineart
+```
+
+- ドメインの読み替えはファイル本体とAPI（ファイル一覧・CivitAIのファイル名取得）の両方に適用され、HuggingFace/CivitAIのトークンもそのまま読み替え先に送られます
+- `models.ini` には読み替え前のURLが記録されます
+- `[SUBDIRECTORIES]` の変更はブラウザの再読み込みで反映されます
+
 **セキュリティ上の注意:**
 - config.iniにはAPIキーが含まれるため、Gitにコミットしないでください
 - .gitignoreに自動的に追加されています
@@ -76,6 +96,7 @@ huggingface_token = hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   - CivitAI: `https://civitai.com/api/download/models/123456`
 
 - **subdirectory**: 保存先のサブディレクトリ（models以下）
+  - `subdirectory_preset` を選んだ場合はその後ろに結合（例: `loras` + `SDXL` → `loras/SDXL`、空なら `loras`）
   - 例: `checkpoints`, `loras`, `controlnet`, `embeddings`
   - **ネスト対応**: `loras/SDXL`, `controlnet/lineart`, `checkpoints/anime/sdxl`
   - スラッシュ(/)またはバックスラッシュ(\)でサブディレクトリを区切れます
@@ -100,6 +121,10 @@ huggingface_token = hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
   - 指定すると、ダウンロード後にファイルの整合性を検証
 
 - **max_retries**: 最大リトライ回数（デフォルト: 3）
+
+- **subdirectory_preset**: `subdirectory` の前に付けるディレクトリをドロップダウンで選択（デフォルト: `(none)`）
+  - `(none)` の場合は `subdirectory` をそのまま使用
+  - 候補は `config.ini` の `[SUBDIRECTORIES]` で定義可能、未定義ならComfyUIのモデルフォルダ一覧
 
 **注意**: APIキーは`config.ini`ファイルで設定します（UIからの入力は不要）
 

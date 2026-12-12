@@ -2,10 +2,26 @@ import os
 import hashlib
 import requests
 from urllib.parse import urlparse
+from fnmatch import fnmatchcase
 import folder_paths
 import re
 import configparser
 from datetime import datetime
+
+
+def get_subdirectory_presets():
+    """
+    サブディレクトリのドロップダウン候補を返す
+    config.iniの[SUBDIRECTORIES] presetsがあればそれを、なければComfyUIのモデルフォルダ一覧を使う
+    """
+    config = configparser.ConfigParser()
+    config.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.ini"), encoding='utf-8')
+    presets_text = config.get('SUBDIRECTORIES', 'presets', fallback='')
+    presets = [p.strip() for p in re.split(r'[,\n]', presets_text) if p.strip()]
+    if presets:
+        return presets
+    return sorted(name for name, (paths, _) in folder_paths.folder_names_and_paths.items()
+                  if os.path.join(folder_paths.models_dir, name) in paths)
 
 class ModelDownloader:
     """
@@ -33,7 +49,8 @@ class ModelDownloader:
         config_path = os.path.join(self.node_dir, "config.ini")
         config_data = {
             'huggingface_token': '',
-            'civitai_api_key': ''
+            'civitai_api_key': '',
+            'domain_rewrites': []
         }
         
         if not os.path.exists(config_path):
@@ -55,12 +72,32 @@ class ModelDownloader:
                     config_data['civitai_api_key'] = config.get('API_KEYS', 'civitai_api_key').strip()
                     if config_data['civitai_api_key']:
                         print("✓ Loaded CivitAI API key from config.ini")
-            
+
+            if config.has_section('DOMAIN_REWRITE'):
+                config_data['domain_rewrites'] = [(pattern, replacement.strip()) for pattern, replacement in config.items('DOMAIN_REWRITE')]
+
         except Exception as e:
             print(f"Warning: Failed to load config.ini: {e}")
         
         return config_data
-    
+
+    def rewrite_url(self, url):
+        """
+        config.iniの[DOMAIN_REWRITE]に従ってURLのドメインを読み替える
+        最初にglobマッチしたルールを使う。置換先に "://" を含む場合はスキームも置き換える
+        """
+        parsed = urlparse(url)
+        for pattern, replacement in self.config['domain_rewrites']:
+            if fnmatchcase(parsed.netloc.lower(), pattern.lower()):
+                if '://' in replacement:
+                    target = urlparse(replacement)
+                    rewritten = parsed._replace(scheme=target.scheme, netloc=target.netloc).geturl()
+                else:
+                    rewritten = parsed._replace(netloc=replacement).geturl()
+                print(f"Domain rewrite: {parsed.netloc} -> {replacement}")
+                return rewritten
+        return url
+
     def normalize_ini_path(self, ini_path):
         r"""
         INIファイルのパスを正規化
@@ -279,9 +316,9 @@ class ModelDownloader:
                     "placeholder": "HuggingFace or CivitAI URL"
                 }),
                 "subdirectory": ("STRING", {
-                    "default": "checkpoints",
+                    "default": "",
                     "multiline": False,
-                    "placeholder": "e.g., checkpoints, loras/SDXL, controlnet/lineart"
+                    "placeholder": "Appended to subdirectory_preset (e.g., SDXL)"
                 }),
                 "filename": ("STRING", {
                     "default": "",
@@ -306,9 +343,11 @@ class ModelDownloader:
                     "max": 10,
                     "step": 1
                 }),
+                # 既存ワークフローのsubdirectoryをそのまま使えるよう、デフォルトは結合なし
+                "subdirectory_preset": (["(none)"] + get_subdirectory_presets(), {"default": "(none)"}),
             }
         }
-    
+
     RETURN_TYPES = ("STRING", "STRING",)
     RETURN_NAMES = ("status", "file_path",)
     FUNCTION = "download_model"
@@ -424,7 +463,7 @@ class ModelDownloader:
             if self.huggingface_token:
                 headers["Authorization"] = f"Bearer {self.huggingface_token}"
             
-            response = requests.get(api_url, headers=headers)
+            response = requests.get(self.rewrite_url(api_url), headers=headers)
             response.raise_for_status()
             items = response.json()
             
@@ -495,7 +534,7 @@ class ModelDownloader:
             if self.civitai_api_key:
                 headers["Authorization"] = f"Bearer {self.civitai_api_key}"
             
-            response = requests.get(api_url, headers=headers, timeout=10)
+            response = requests.get(self.rewrite_url(api_url), headers=headers, timeout=10)
             response.raise_for_status()
             
             data = response.json()
@@ -841,7 +880,7 @@ class ModelDownloader:
                 else:
                     print("⚠ No CivitAI API key found in config.ini (may fail for some models)")
             
-            response = requests.get(url, headers=headers, stream=True, allow_redirects=True)
+            response = requests.get(self.rewrite_url(url), headers=headers, stream=True, allow_redirects=True)
             response.raise_for_status()
             
             # CivitAIの場合、Content-Dispositionからファイル名を取得（フォールバック）
@@ -885,9 +924,13 @@ class ModelDownloader:
                 os.remove(filepath)
             raise
     
-    def download_model(self, url, subdirectory, filename="", exclude_files="README.md, .gitattributes", expected_hash="", max_retries=3):
+    def download_model(self, url, subdirectory, filename="", exclude_files="README.md, .gitattributes", expected_hash="", max_retries=3, subdirectory_preset="(none)"):
         """モデルをダウンロードするメイン関数"""
-        
+
+        # ドロップダウンの選択とsubdirectoryを結合（例: loras + SDXL -> loras/SDXL）
+        if subdirectory_preset != "(none)":
+            subdirectory = f"{subdirectory_preset}/{subdirectory.strip()}"
+
         # URL検証
         if not url:
             return ("Error: URL is empty", "")
@@ -1371,7 +1414,7 @@ class HuggingFaceDirectoryDownloader:
                     if self.huggingface_token:
                         headers["Authorization"] = f"Bearer {self.huggingface_token}"
                     
-                    response = requests.get(file_url, headers=headers, stream=True, timeout=30)
+                    response = requests.get(self.downloader.rewrite_url(file_url), headers=headers, stream=True, timeout=30)
                     response.raise_for_status()
                     
                     total_size = int(response.headers.get('content-length', 0))

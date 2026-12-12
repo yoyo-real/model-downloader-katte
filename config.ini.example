@@ -23,7 +23,25 @@ huggingface_token =
 # - 生成されたキーをコピーしてください
 #
 # 例: civitai_api_key = xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-civitai_api_key = 
+civitai_api_key =
+
+[DOMAIN_REWRITE]
+# ダウンロード時にURLのドメインを読み替えます（APIへのアクセスも含む）
+# 左辺はglobパターン（*, ?, [abc] が使えます）、上から順に最初にマッチしたものを使います
+# 右辺に "://" を含めるとスキームも置き換えます
+# models.iniには読み替え前のURLが記録されます
+#
+# 例:
+# huggingface.co = hf-mirror.example.com
+# *.civitai.com = http://192.168.0.10:8080
+
+[SUBDIRECTORIES]
+# Model Downloader の subdirectory_preset ドロップダウンの候補（カンマまたは改行区切り）
+# 選んだ候補の後ろに subdirectory 欄の入力が結合されます（例: loras + SDXL -> loras/SDXL）
+# 未設定の場合はComfyUIのモデルフォルダ一覧（checkpoints, loras, vae など）を使います
+#
+# 例:
+# presets = checkpoints, loras, loras/SDXL, vae, controlnet/lineart
 
 # 使用方法:
 # 1. このファイルを "config.ini" という名前でコピー
