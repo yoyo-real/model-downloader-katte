@@ -1,5 +1,5 @@
 # ComfyUI Model Configuration
-# このファイルをComfyUI/custom_nodes/model_downloader/models.iniに配置して、
+# このファイルをComfyUI/custom_nodes/model-downloader-katte/models.iniに配置して、
 # "Model Downloader from INI" ノードで一括ダウンロードできます
 
 [sdxl_BWLine_safetensors]

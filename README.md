@@ -28,7 +28,7 @@ INIファイルから一括ダウンロード
 #### config.iniファイルでの設定
 
 ```bash
-cd ComfyUI/custom_nodes/model_downloader
+cd ComfyUI/custom_nodes/model-downloader-katte
 cp config.ini.example config.ini
 # config.iniを編集してAPIキーを記入
 ```
@@ -435,7 +435,7 @@ models/LLM/Llama-2-7b-hf/
 
 **INIファイルの場所:**
 ```
-ComfyUI/custom_nodes/model_downloader/models.ini
+ComfyUI/custom_nodes/model-downloader-katte/models.ini
 ```
 
 ### models.iniの形式
@@ -530,13 +530,13 @@ timestamp = 2024-11-27 12:35:10
 1. **元のPCでmodels.iniを取得**
    ```bash
    # models.iniをコピー
-   cp ComfyUI/custom_nodes/model_downloader/models.ini ~/backup/
+   cp ComfyUI/custom_nodes/model-downloader-katte/models.ini ~/backup/
    ```
 
 2. **新しいPCにmodels.iniを配置**
    ```bash
    # 新しいPCで（カスタムノードインストール後）
-   cp ~/backup/models.ini ComfyUI/custom_nodes/model_downloader/
+   cp ~/backup/models.ini ComfyUI/custom_nodes/model-downloader-katte/
    ```
 
 3. **ComfyUIで一括ダウンロード**
