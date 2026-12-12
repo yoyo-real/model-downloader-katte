@@ -315,6 +315,7 @@ class ModelDownloader:
                     "multiline": False,
                     "placeholder": "HuggingFace or CivitAI URL"
                 }),
+                "subdirectory_preset": (["(none)"] + get_subdirectory_presets(), {"default": "(none)"}),
                 "subdirectory": ("STRING", {
                     "default": "",
                     "multiline": False,
@@ -343,8 +344,6 @@ class ModelDownloader:
                     "max": 10,
                     "step": 1
                 }),
-                # 既存ワークフローのsubdirectoryをそのまま使えるよう、デフォルトは結合なし
-                "subdirectory_preset": (["(none)"] + get_subdirectory_presets(), {"default": "(none)"}),
             }
         }
 
@@ -1263,10 +1262,11 @@ class HuggingFaceDirectoryDownloader:
                     "multiline": False,
                     "placeholder": "e.g., Qwen/Qwen2-VL-7B-Instruct"
                 }),
+                "save_folder_preset": (["(none)"] + get_subdirectory_presets(), {"default": "(none)"}),
                 "save_folder": ("STRING", {
                     "default": "LLM",
                     "multiline": False,
-                    "placeholder": "Folder name under models/"
+                    "placeholder": "Folder name under models/, appended to save_folder_preset"
                 }),
             },
             "optional": {
@@ -1295,7 +1295,7 @@ class HuggingFaceDirectoryDownloader:
     CATEGORY = "utils"
     OUTPUT_NODE = True
     
-    def download_directory(self, model_id, save_folder, exclude_files="README.md, .gitattributes", revision="main", max_retries=3):
+    def download_directory(self, model_id, save_folder, exclude_files="README.md, .gitattributes", revision="main", max_retries=3, save_folder_preset="(none)"):
         """
         HuggingFaceのリポジトリ全体をダウンロード
         
@@ -1305,6 +1305,7 @@ class HuggingFaceDirectoryDownloader:
             exclude_files: 除外するファイル名（カンマ区切り）
             revision: ブランチ/タグ名（デフォルト: "main"）
             max_retries: 最大リトライ回数
+            save_folder_preset: save_folderの前に結合するフォルダ（"(none)"なら結合しない）
         
         Returns:
             tuple: (status, download_path)
@@ -1313,11 +1314,18 @@ class HuggingFaceDirectoryDownloader:
         if not model_id or not model_id.strip():
             return ("Error: model_id is empty", "")
         
+        # ドロップダウンの選択とsave_folderを結合（例: LLM + Qwen -> LLM/Qwen）
+        if save_folder_preset != "(none)":
+            save_folder = f"{save_folder_preset}/{save_folder.strip()}"
+        
         if not save_folder or not save_folder.strip():
             return ("Error: save_folder is empty", "")
         
         model_id = model_id.strip()
-        save_folder = save_folder.strip()
+        try:
+            save_folder = self.downloader.normalize_and_validate_path(save_folder)
+        except ValueError as e:
+            return (f"Error: {e}", "")
         revision = revision.strip() if revision else "main"
         
         # model_idからリポジトリ名を抽出

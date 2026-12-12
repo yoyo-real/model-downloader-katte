@@ -36,8 +36,8 @@ civitai_api_key =
 # *.civitai.com = http://192.168.0.10:8080
 
 [SUBDIRECTORIES]
-# Model Downloader の subdirectory_preset ドロップダウンの候補（カンマまたは改行区切り）
-# 選んだ候補の後ろに subdirectory 欄の入力が結合されます（例: loras + SDXL -> loras/SDXL）
+# Model Downloader の subdirectory_preset / HuggingFace Directory Downloader の save_folder_preset の候補（カンマまたは改行区切り）
+# 選んだ候補の後ろに subdirectory / save_folder 欄の入力が結合されます（例: loras + SDXL -> loras/SDXL）
 # 未設定の場合はComfyUIのモデルフォルダ一覧（checkpoints, loras, vae など）を使います
 #
 # 例:

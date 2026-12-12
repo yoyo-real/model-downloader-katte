@@ -64,7 +64,7 @@ huggingface.co = hf-mirror.example.com
 *.civitai.com = http://192.168.0.10:8080
 
 [SUBDIRECTORIES]
-# Model Downloader の subdirectory_preset の候補（カンマまたは改行区切り）
+# subdirectory_preset / save_folder_preset の候補（カンマまたは改行区切り）
 presets = checkpoints, loras, loras/SDXL, vae, controlnet/lineart
 ```
 
@@ -95,6 +95,10 @@ presets = checkpoints, loras, loras/SDXL, vae, controlnet/lineart
   - HuggingFace: `https://huggingface.co/username/repo/resolve/main/model.safetensors`
   - CivitAI: `https://civitai.com/api/download/models/123456`
 
+- **subdirectory_preset**: `subdirectory` の前に付けるディレクトリをドロップダウンで選択（デフォルト: `(none)`）
+  - `(none)` の場合は `subdirectory` をそのまま使用
+  - 候補は `config.ini` の `[SUBDIRECTORIES]` で定義可能、未定義ならComfyUIのモデルフォルダ一覧
+
 - **subdirectory**: 保存先のサブディレクトリ（models以下）
   - `subdirectory_preset` を選んだ場合はその後ろに結合（例: `loras` + `SDXL` → `loras/SDXL`、空なら `loras`）
   - 例: `checkpoints`, `loras`, `controlnet`, `embeddings`
@@ -121,10 +125,6 @@ presets = checkpoints, loras, loras/SDXL, vae, controlnet/lineart
   - 指定すると、ダウンロード後にファイルの整合性を検証
 
 - **max_retries**: 最大リトライ回数（デフォルト: 3）
-
-- **subdirectory_preset**: `subdirectory` の前に付けるディレクトリをドロップダウンで選択（デフォルト: `(none)`）
-  - `(none)` の場合は `subdirectory` をそのまま使用
-  - 候補は `config.ini` の `[SUBDIRECTORIES]` で定義可能、未定義ならComfyUIのモデルフォルダ一覧
 
 **注意**: APIキーは`config.ini`ファイルで設定します（UIからの入力は不要）
 
@@ -163,7 +163,12 @@ HuggingFaceのリポジトリ全体をディレクトリ構造ごとダウンロ
   - 例: `meta-llama/Llama-2-7b-hf`
   - フォーマット: `ユーザー名/リポジトリ名`
 
+- **save_folder_preset**: `save_folder` の前に付けるフォルダをドロップダウンで選択（デフォルト: `(none)`）
+  - `(none)` の場合は `save_folder` をそのまま使用
+  - 候補は Model Downloader の `subdirectory_preset` と共通
+
 - **save_folder**: models以下の保存先フォルダ名
+  - `save_folder_preset` を選んだ場合はその後ろに結合（例: `checkpoints` + `sdxl` → `checkpoints/sdxl`）
   - 例: `LLM` → `models/LLM/Qwen2-VL-7B-Instruct/`に保存
   - 例: `checkpoints/sdxl` → `models/checkpoints/sdxl/stable-diffusion-xl-base-1.0/`に保存
   - 例: `loras/anime` → `models/loras/anime/anime-lora-collection/`に保存
