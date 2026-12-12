@@ -1496,14 +1496,15 @@ class HuggingFaceDirectoryDownloader:
 
 
 # ノード登録
+# 元のmodel_downloaderと併用できるよう、登録名と表示名にkatteを付ける
 NODE_CLASS_MAPPINGS = {
-    "ModelDownloader": ModelDownloader,
-    "ModelDownloaderFromINI": ModelDownloaderFromINI,
-    "HuggingFaceDirectoryDownloader": HuggingFaceDirectoryDownloader
+    "ModelDownloaderKatte": ModelDownloader,
+    "ModelDownloaderFromINIKatte": ModelDownloaderFromINI,
+    "HuggingFaceDirectoryDownloaderKatte": HuggingFaceDirectoryDownloader
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "ModelDownloader": "Model Downloader (HF/CivitAI)",
-    "ModelDownloaderFromINI": "Model Downloader from INI",
-    "HuggingFaceDirectoryDownloader": "HuggingFace Directory Downloader"
+    "ModelDownloaderKatte": "Model Downloader (HF/CivitAI) [katte]",
+    "ModelDownloaderFromINIKatte": "Model Downloader from INI [katte]",
+    "HuggingFaceDirectoryDownloaderKatte": "HuggingFace Directory Downloader [katte]"
 }
